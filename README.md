@@ -124,3 +124,5 @@ For the Gemini reader, set `GEMINI_API_KEY` and `USE_GEMINI=1`.
 ## Data
 
 NPCI's AutoPay table for November 2026, compiled by [Payments Report](https://payments.report) under CC BY 4.0. Not affiliated with NPCI, RBI, Razorpay or any bank.
+
+The code is under the [MIT licence](LICENSE).
