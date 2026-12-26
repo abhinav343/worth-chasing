@@ -1,0 +1,80 @@
+{
+ "pilot of 5000": {
+  "vs_best_rule": {
+   "per_1000": 25776,
+   "low": -1710,
+   "high": 54565
+  },
+  "vs_nothing": {
+   "per_1000": 148891,
+   "low": 119407,
+   "high": 180551
+  },
+  "contacts": 2.35
+ },
+ "pilot of 20000": {
+  "vs_best_rule": {
+   "per_1000": 67745,
+   "low": 38224,
+   "high": 97095
+  },
+  "vs_nothing": {
+   "per_1000": 190860,
+   "low": 159327,
+   "high": 223026
+  },
+  "contacts": 2.08
+ },
+ "unprompted payment x0.4": {
+  "vs_best_rule": {
+   "per_1000": 162059,
+   "low": 130253,
+   "high": 195654
+  },
+  "vs_nothing": {
+   "per_1000": 388784,
+   "low": 358338,
+   "high": 422280
+  },
+  "contacts": 2.17
+ },
+ "unprompted payment x2": {
+  "vs_best_rule": {
+   "per_1000": 82909,
+   "low": 54361,
+   "high": 113194
+  },
+  "vs_nothing": {
+   "per_1000": 127436,
+   "low": 99230,
+   "high": 153410
+  },
+  "contacts": 1.71
+ },
+ "mandate worth 0 instalments": {
+  "vs_best_rule": {
+   "per_1000": 168350,
+   "low": 155625,
+   "high": 181718
+  },
+  "vs_nothing": {
+   "per_1000": 516583,
+   "low": 499886,
+   "high": 534216
+  },
+  "contacts": 2.49
+ },
+ "mandate worth 6 instalments": {
+  "vs_best_rule": {
+   "per_1000": 166093,
+   "low": 113396,
+   "high": 218947
+  },
+  "vs_nothing": {
+   "per_1000": 64090,
+   "low": 17266,
+   "high": 106439
+  },
+  "contacts": 1.74
+ }
+}

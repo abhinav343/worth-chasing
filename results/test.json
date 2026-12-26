@@ -1,0 +1,200 @@
+{
+ "cases": 50000,
+ "pilot": 80000,
+ "policies": {
+  "nothing": {
+   "net_per_1000": 567134,
+   "money_recovered": 0.3549,
+   "cases_paid": 0.3543,
+   "cancelled": 0.0,
+   "contacts": 0.0,
+   "retries": 0.0,
+   "links": 0.0,
+   "calls": 0.0,
+   "failed_debits": 0.0
+  },
+  "fixed": {
+   "net_per_1000": 615646,
+   "money_recovered": 0.6483,
+   "cases_paid": 0.6476,
+   "cancelled": 0.0864,
+   "contacts": 2.82,
+   "retries": 2.118,
+   "links": 0.702,
+   "calls": 0.0,
+   "failed_debits": 1.751
+  },
+  "payday": {
+   "net_per_1000": 703860,
+   "money_recovered": 0.5497,
+   "cases_paid": 0.5478,
+   "cancelled": 0.0364,
+   "contacts": 1.43,
+   "retries": 0.558,
+   "links": 0.872,
+   "calls": 0.0,
+   "failed_debits": 0.388
+  },
+  "payday_calls": {
+   "net_per_1000": 687185,
+   "money_recovered": 0.5815,
+   "cases_paid": 0.564,
+   "cancelled": 0.0419,
+   "contacts": 1.549,
+   "retries": 0.523,
+   "links": 0.846,
+   "calls": 0.18,
+   "failed_debits": 0.364
+  },
+  "no_control": {
+   "net_per_1000": 734127,
+   "money_recovered": 0.6839,
+   "cases_paid": 0.6751,
+   "cancelled": 0.0696,
+   "contacts": 2.612,
+   "retries": 1.263,
+   "links": 1.169,
+   "calls": 0.18,
+   "failed_debits": 0.988
+  },
+  "agent": {
+   "net_per_1000": 833312,
+   "money_recovered": 0.665,
+   "cases_paid": 0.6587,
+   "cancelled": 0.0433,
+   "contacts": 1.75,
+   "retries": 0.883,
+   "links": 0.704,
+   "calls": 0.1634,
+   "failed_debits": 0.626
+  }
+ },
+ "gaps": {
+  "agent_minus_nothing": {
+   "per_1000": 266178,
+   "low": 247766,
+   "high": 284589
+  },
+  "agent_minus_fixed": {
+   "per_1000": 217666,
+   "low": 197967,
+   "high": 238336
+  },
+  "agent_minus_payday": {
+   "per_1000": 129452,
+   "low": 111285,
+   "high": 148244
+  },
+  "agent_minus_payday_calls": {
+   "per_1000": 146128,
+   "low": 128254,
+   "high": 165310
+  },
+  "agent_minus_no_control": {
+   "per_1000": 99185,
+   "low": 81461,
+   "high": 117110
+  }
+ },
+ "changed_world": {
+  "nothing": {
+   "net_per_1000": 770300,
+   "money_recovered": 0.4822,
+   "cases_paid": 0.4775,
+   "cancelled": 0.0,
+   "contacts": 0.0,
+   "retries": 0.0,
+   "links": 0.0,
+   "calls": 0.0,
+   "failed_debits": 0.0
+  },
+  "payday_calls": {
+   "net_per_1000": 604898,
+   "money_recovered": 0.6176,
+   "cases_paid": 0.5982,
+   "cancelled": 0.0684,
+   "contacts": 1.496,
+   "retries": 0.469,
+   "links": 0.847,
+   "calls": 0.18,
+   "failed_debits": 0.343
+  },
+  "agent": {
+   "net_per_1000": 788243,
+   "money_recovered": 0.6766,
+   "cases_paid": 0.6685,
+   "cancelled": 0.0576,
+   "contacts": 1.425,
+   "retries": 0.707,
+   "links": 0.56,
+   "calls": 0.1588,
+   "failed_debits": 0.509
+  },
+  "agent_new_pilot": {
+   "net_per_1000": 814290,
+   "money_recovered": 0.6578,
+   "cases_paid": 0.6506,
+   "cancelled": 0.046,
+   "contacts": 1.148,
+   "retries": 0.551,
+   "links": 0.456,
+   "calls": 0.1411,
+   "failed_debits": 0.388
+  }
+ },
+ "changed_gaps": {
+  "payday_calls_minus_nothing": {
+   "per_1000": -165402,
+   "low": -185903,
+   "high": -144842
+  },
+  "agent_minus_nothing": {
+   "per_1000": 17943,
+   "low": -430,
+   "high": 35880
+  },
+  "agent_new_pilot_minus_nothing": {
+   "per_1000": 43990,
+   "low": 26192,
+   "high": 60539
+  }
+ },
+ "claims": {
+  "1 beats nothing": {
+   "per_1000": 266178,
+   "low": 247766,
+   "high": 284589,
+   "passed": true
+  },
+  "2 beats fixed retries": {
+   "per_1000": 217666,
+   "low": 197967,
+   "high": 238336,
+   "passed": true
+  },
+  "3 beats best rule": {
+   "per_1000": 146128,
+   "low": 128254,
+   "high": 165310,
+   "passed": true
+  },
+  "4 beats no control group": {
+   "per_1000": 99185,
+   "low": 81461,
+   "high": 117110,
+   "passed": true
+  },
+  "5 changed world, no new pilot": {
+   "per_1000": 17943,
+   "low": -430,
+   "high": 35880,
+   "passed": false
+  },
+  "6 changed world, new pilot": {
+   "per_1000": 43990,
+   "low": 26192,
+   "high": 60539,
+   "passed": true
+  }
+ }
+}
