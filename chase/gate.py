@@ -31,6 +31,7 @@ class Case:
     not_before: datetime | None = None   # a promised day
     busy_until: datetime | None = None   # the last action is still playing out
     debit_at: datetime | None = None     # a debit is planned for this time
+    debit_pending: bool = False          # sent, and the bank hasn't answered yet
 
 
 @dataclass(frozen=True)
@@ -62,6 +63,7 @@ def check(case: Case, plan: Plan, now: datetime) -> list[dict]:
     if plan.action != "person" or not case.hold:
         rule("busy", "OWN", "The last action has had time to work", case.busy_until is None or now >= case.busy_until)
     if plan.action != "person":
+        rule("pending", "OWN", "No earlier debit is still waiting for the bank", not case.debit_pending)
         rule("hold", "OWN", "The customer hasn't asked us to stop or told us something a person must check", not case.hold)
         rule("exact", "OWN", "Asks for exactly what is owed", plan.amount == case.amount)
     if plan.action.startswith("retry"):

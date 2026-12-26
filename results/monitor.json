@@ -1,0 +1,28 @@
+{
+ "left_alone": 0.1,
+ "gain_at_launch": 0.1643,
+ "nothing changed": {
+  "batches of 1000": {
+   "alarms": 0,
+   "of": 150,
+   "average_gain": 0.1737
+  },
+  "batches of 5000": {
+   "alarms": 0,
+   "of": 30,
+   "average_gain": 0.1724
+  }
+ },
+ "customers changed": {
+  "batches of 1000": {
+   "alarms": 105,
+   "of": 150,
+   "average_gain": -0.0058
+  },
+  "batches of 5000": {
+   "alarms": 30,
+   "of": 30,
+   "average_gain": -0.0005
+  }
+ }
+}

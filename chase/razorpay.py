@@ -1,4 +1,8 @@
-"""Payment links in Razorpay test mode. Refuses live keys. With no keys it runs dry and says so."""
+"""Payment links and AutoPay debits in Razorpay test mode. Refuses live keys. With no keys it runs dry and says so.
+
+Debits use Razorpay's two-step flow: an order carries the 24-hour notice, and the debit is a second request.
+In that flow Razorpay doesn't retry on its own, so our count of three retries is the real count.
+"""
 import hashlib
 import hmac
 import os
@@ -6,7 +10,11 @@ import time
 
 import httpx
 
-URL = "https://api.razorpay.com/v1/payment_links"
+API = "https://api.razorpay.com/v1"
+URL = API + "/payment_links"
+
+
+TEST_EMAIL, TEST_PHONE = "customer@example.com", "9000090000"     # placeholders, no real person
 
 
 class Unconfirmed(Exception):
@@ -54,6 +62,63 @@ class Razorpay:
             if found:
                 return dict(id=found["id"], url=found["short_url"], note="Razorpay timed out, but the link was already made")
         raise Unconfirmed("Razorpay failed twice")
+
+    def cancel_link(self, id):
+        """Raises if the link can't be shown to be dead. Returns True if it had already been paid."""
+        r = self.http.post(f"{URL}/{id}/cancel")
+        if r.status_code < 400:
+            return False
+        state = self._json("GET", f"/payment_links/{id}")["status"]
+        if state not in ("paid", "cancelled", "expired"):
+            raise Unconfirmed("The old link may still work")
+        return state == "paid"
+
+    # --- AutoPay debits ---------------------------------------------------------------
+    def _json(self, method, path, **kw):
+        r = self.http.request(method, API + path, **kw)
+        r.raise_for_status()
+        return r.json()
+
+    def new_mandate_order(self, max_rupees):
+        """Step one of a test mandate. The checkout page on /register does the rest."""
+        c = self._json("POST", "/customers", json=dict(name="Test Customer", email=TEST_EMAIL, contact=TEST_PHONE, fail_existing="0"))
+        o = self._json("POST", "/orders", json=dict(amount=100, currency="INR", customer_id=c["id"], method="upi", token=dict(
+            max_amount=int(max_rupees) * 100, expire_at=int(time.time()) + 365 * 86400, frequency="as_presented")))
+        return dict(customer=c["id"], order=o["id"])
+
+    def token_of(self, payment_id):
+        p = self._json("GET", f"/payments/{payment_id}")
+        return p.get("customer_id"), p.get("token_id")
+
+    def send_notice(self, reference, rupees, token, seconds_ahead):
+        """Creates the order, which makes Razorpay send the notice. Moves no money."""
+        o = self._json("POST", "/orders", json=dict(amount=int(rupees) * 100, currency="INR", payment_capture=True, receipt=reference,
+                       notification=dict(token_id=token, payment_after=int(time.time() + seconds_ahead))))
+        return o["id"]
+
+    def debit(self, order, rupees, customer, token):
+        """One request, never repeated. If the answer is lost, look at the order instead of trying again."""
+        try:
+            r = self.http.post(API + "/payments/create/recurring", json=dict(
+                email=TEST_EMAIL, contact=TEST_PHONE, amount=int(rupees) * 100, currency="INR", order_id=order,
+                customer_id=customer, token=token, recurring=True, description="Retry of a missed AutoPay debit"))
+            if r.status_code < 500:
+                r.raise_for_status()
+                return r.json().get("razorpay_payment_id")
+        except httpx.TransportError:
+            pass
+        try:
+            seen = self._json("GET", f"/orders/{order}/payments").get("items", [])
+        except httpx.HTTPError as e:
+            raise Unconfirmed("Can't tell whether the debit was sent") from e
+        if not seen:
+            raise Unconfirmed("Razorpay didn't answer and shows no debit yet")
+        return seen[0]["id"]
+
+    def outcome(self, order):
+        """paid, failed, or pending."""
+        states = {p["status"] for p in self._json("GET", f"/orders/{order}/payments").get("items", [])}
+        return "paid" if "captured" in states else "failed" if states == {"failed"} else "pending"
 
 
 def signature_ok(body: bytes, signature: str, secret: str) -> bool:

@@ -14,22 +14,37 @@ from datetime import datetime, timedelta
 MEANINGS = ["promise", "already_paid", "hardship", "stop", "dispute", "other"]
 
 RULES = [   # first match wins, so the most protective meanings come first
-    ("dispute", r"fraud|scam|unauthori[sz]ed|didn'?t (sign|authori|subscribe)|never (signed|subscribed|authori)|"
-                r"wrong (number|person)|galat number|kaun ho|maine (nahi|nhi) (liya|kiya)|police|complaint|धोखा|शिकायत"),
-    ("stop", r"\bstop\b|cancel|unsubscribe|band kar|bandh kar|mat (bhejo|karo)|don'?t (message|contact|call)|"
-             r"nahi chahiye|nhi chahiye|बंद|मत भेज"),
-    ("already_paid", r"already paid|have paid|\bi paid\b|paid (it |this )?(yesterday|today|already)|kar diya|"
-                     r"kar di(ya)? (hai|h)\b|de diya|bhej diya|ho gaya payment|payment done|कर दिया|दे दिया"),
-    ("hardship", r"lost my job|job (chali|chhut|gone)|naukri (chali|chhut)|hospital|medical|no money|"
-                 r"paise? (nahi|nhi)|can'?t afford|installments?|thoda time|नौकरी|पैसे नहीं|अस्पताल"),
+    ("dispute", r"fraud|scam(?!\?)|unauthori[sz]ed|refund|double (charge|debit|payment)|twice|do baar|"
+                r"(did ?n.?t|did not|never) (sign|authori|subscri|agree|take|ask)|wrong (number|person|amount)|galat|"
+                r"amount is wrong|kaun ho|(mera|my) (account|loan|plan|number) (nahi|nhi|nahin)|not my (account|loan|number|plan)|"
+                r"(woh|wo|vo) (banda|insaan|aadmi) (nahi|nhi)|gave you permission|maine (nahi|nhi|kabhi)|police|complain|"
+                r"धोखा|शिकायत|गलत|मेरा (खाता|नंबर) नहीं"),
+    ("stop", r"\bstop\b|cancel|unsubscribe|remove me|opt out|(band|bandh|hata) (kar|do|de)|\bmat\b.*(bhej|kar)|"
+             r"(don.?t|do not|dont) (msg|message|contact|call|text|want|need|disturb)|(nahi|nhi|nahin) chahiye|leave me alone|"
+             r"no longer (want|need)|pareshan|बंद|मत |नहीं चाहिए"),
+    ("already_paid", r"already|\bpaid\b(?! (nahi|nhi))|\bi('?ve| have)? paid|payment (done|ho gay|kar di|successful)|"
+                     r"(kar|de|bhej) (diya|di|chuka|chuki)\b|pay kiya|(paisa|paise|amount|money).*(kat|cut|debited|deducted)|"
+                     r"^done\b|done (via|by|through)|कर दिया|दे दिया|हो (चुका|गया)|कट गए|कट गया"),
+    ("hardship", r"(lost|losing) my job|laid (me )?off|job (chali|chhut|gone|nahi)|naukri|hospital|medical|accident|surgery|"
+                 r"\bill\b|broke\b|no money|(paise?|salary|funds?) (nahi|nhi|nahin|late)|can.?t (afford|pay)|cannot (afford|pay)|unable to pay|"
+                 r"install?ments?|half now|(aadha|part|partial)|thoda (time|waqt)|abhi (possible )?(nahi|nhi)|problem chal|mushkil|tight|"
+                 r"नौकरी|पैसे नहीं|अस्पताल|बीमार|मुश्किल"),
 ]
 WEEKDAYS = {w: i for i, ws in enumerate([
     ("monday", "somvar"), ("tuesday", "mangalvar"), ("wednesday", "budhvar"), ("thursday", "guruvar"),
     ("friday", "shukravar"), ("saturday", "shanivar"), ("sunday", "ravivar", "itvar")]) for w in ws}
 
 
+PAST = r"\b(tha|thi|kiya|kiye|bheja|aaya|sent|was|yesterday)\b|था|थी"     # "kal" also means yesterday
+HINDI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
+
+
 def _day(text, today):
-    t = text.lower()
+    t = text.lower().translate(HINDI_DIGITS)
+    if re.search(PAST, t):
+        return None
+    if re.search(r"\baaj\b|today|tonight|आज", t):
+        return today
     if re.search(r"day after tomorrow|parso|परसों", t):
         return today + timedelta(days=2)
     if re.search(r"tomorrow|\bkal\b|कल", t):
@@ -37,7 +52,8 @@ def _day(text, today):
     m = re.search(r"(?:in|after)?\s*(\d{1,2})\s*(?:days?|din)\b", t)
     if m:
         return today + timedelta(days=int(m[1]))
-    m = re.search(r"\b(\d{1,2})\s*(?:st|nd|rd|th|tarik|tareekh|tarikh|तारीख)", t) or re.search(r"\bon (\d{1,2})\b", t)
+    m = re.search(r"\b(\d{1,2})\s*(?:st|nd|rd|th|tarik|tareekh|tarikh|तारीख)", t) or \
+        re.search(r"\bon (\d{1,2})\b", t) or re.search(r"\b(\d{1,2}) (?:ko|tak|ke baad)\b", t)
     if m and 1 <= int(m[1]) <= 31:
         for k in range(1, 63):          # the next date with that number
             d = today + timedelta(days=k)

@@ -1,11 +1,14 @@
 """The web app. Run: python app.py, then open http://127.0.0.1:5570"""
 import json
 import os
+import threading
 from pathlib import Path
 
+import httpx
 import joblib
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 from chase import policy
@@ -28,6 +31,16 @@ def build(model=None, razorpay=None, ledger=None):
     app = FastAPI(title="Worth Chasing")
     agent = Agent(model or load_model(), ledger or Ledger(), razorpay or Razorpay())
     app.state.agent, app.state.cases = agent, demo_cases()
+
+    lock = threading.Lock()          # one change at a time, so a double click can't act twice
+
+    @app.middleware("http")
+    async def same_site(req, call_next):
+        """Another website open in this browser must not be able to press Approve."""
+        origin = req.headers.get("origin")
+        if req.method == "POST" and origin and origin.split("://")[-1] != req.headers.get("host"):
+            return JSONResponse(dict(detail="Wrong site"), 403)
+        return await call_next(req)
 
     def get(id):
         if id not in app.state.cases:
@@ -67,9 +80,12 @@ def build(model=None, razorpay=None, ledger=None):
 
     def guarded(f):
         try:
-            return f()
+            with lock:
+                return f()
         except ValueError as e:
             raise HTTPException(409, str(e))
+        except httpx.HTTPError as e:
+            raise HTTPException(502, f"Razorpay refused or didn't answer ({type(e).__name__})")
 
     @app.post("/api/cases/{id}/decide")
     def decide(id: str):
@@ -81,11 +97,36 @@ def build(model=None, razorpay=None, ledger=None):
 
     @app.post("/api/cases/{id}/reply")
     def reply(id: str, body: Reply):
-        s = get(id); out = agent.reply(s, body.text); return view(s) | dict(reading=out)
+        s = get(id); out = guarded(lambda: agent.reply(s, body.text)); return view(s) | dict(reading=out)
 
     @app.post("/api/cases/{id}/next")
     def move(id: str):
-        s = get(id); agent.move_on(s); return view(s)
+        s = get(id); guarded(lambda: agent.move_on(s)); return view(s)
+
+    @app.get("/register", response_class=HTMLResponse)
+    def register():
+        """Sets up one test mandate through Razorpay's own checkout, so planned retries can be sent."""
+        if not agent.rzp.live:
+            raise HTTPException(409, "Set Razorpay test keys first")
+        m = guarded(lambda: agent.rzp.new_mandate_order(15000))
+        options = json.dumps(dict(key=agent.rzp.key, order_id=m["order"], customer_id=m["customer"], recurring="1", name="Worth Chasing (test)"))
+        return f"""<!doctype html><title>Test mandate</title><body style="font:18px system-ui;padding:40px">
+<h1>Set up a test mandate</h1><p>Test mode only. No money moves.</p><button id=b style="font:inherit;padding:10px 18px">Open Razorpay checkout</button><p id=o></p>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script><script>
+const o={options};o.handler=async r=>{{const x=await fetch("/api/mandate",{{method:"POST",headers:{{"content-type":"application/json"}},body:JSON.stringify({{payment:r.razorpay_payment_id}})}});
+document.getElementById("o").textContent=x.ok?"Done. Planned retries will now be sent in test mode.":"That didn't work: "+(await x.json()).detail}};
+document.getElementById("b").onclick=()=>new Razorpay(o).open()</script>"""
+
+    class Mandate(BaseModel):
+        payment: str = Field(pattern=r"^pay_[A-Za-z0-9]+$")
+
+    @app.post("/api/mandate")
+    def mandate(body: Mandate):
+        customer, token = guarded(lambda: agent.rzp.token_of(body.payment))
+        if not (customer and token):
+            raise HTTPException(409, "Razorpay gave no mandate for that payment")
+        agent.mandate = (customer, token)
+        return dict(ok=True)
 
     @app.post("/webhook")
     async def webhook(req: Request):
@@ -99,7 +140,8 @@ def build(model=None, razorpay=None, ledger=None):
         s = app.state.cases.get(str(link.get("reference_id", "")).rsplit("-", 1)[0])
         if not s or link.get("amount_paid") != s.case.amount * 100:
             return dict(used=False)
-        return dict(used=agent.paid(s, req.headers.get("x-razorpay-event-id", link["id"]), "Razorpay webhook"))
+        # the link id, not the event id: cancelling a paid link also finds out, and must not count it twice
+        return dict(used=await run_in_threadpool(guarded, lambda: agent.paid(s, link["id"], "Razorpay webhook")))
 
     return app
 

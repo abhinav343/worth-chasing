@@ -109,6 +109,68 @@ def test_failed_link_goes_to_person(model):
     out = a.approve(s); assert not out["done"] and s.case.hold and s.case.links == 1
     assert a.decide(s)["action"] == "person"
 
+def fake_bank(state, calls, lose=False):
+    def h(req):
+        p = req.url.path
+        if p.endswith("/recurring"):
+            calls.append("debit")
+            if lose: raise httpx.ReadTimeout("slow")
+            return httpx.Response(200, json=dict(razorpay_payment_id="pay_1"))
+        if p.endswith("/payments"): return httpx.Response(200, json=dict(items=[] if state is None else [dict(id="pay_1", status=state)]))
+        body = json.loads(req.content); calls.append(body); return httpx.Response(200, json=dict(id="order_1"))
+    return rz(h)
+def planned(model, bank):
+    a, s = Agent(model, Ledger(), bank), demo_cases(3)["case-001"]; a.mandate = ("cust_1", "token_1")
+    at = gate.next_debit_slot(s.now + timedelta(days=1))
+    s.proposal = dict(name="x", plan=gate.Plan("retry_now", s.case.amount, at, at - timedelta(hours=24)))
+    assert a.approve(s)["done"]; s.order_due = 0; return a, s
+def test_debit_paid(model):
+    calls = []; a, s = planned(model, fake_bank("captured", calls))
+    assert calls[0]["notification"]["token_id"] == "token_1" and calls[0]["amount"] == s.case.amount * 100
+    assert "debit" not in calls; a.move_on(s); assert calls.count("debit") == 1 and s.status == "paid"
+def test_debit_failed_then_goes_on(model):
+    a, s = planned(model, fake_bank("failed", [])); a.move_on(s)
+    assert s.status == "open" and not s.case.debit_pending and s.case.retries == 1 and a.decide(s)
+def test_pending_debit_blocks_everything_automatic(model):
+    a, s = planned(model, fake_bank("created", [])); a.move_on(s); assert s.case.debit_pending
+    assert {o["action"] for o in a.decide(s)["options"] if o["ok"]} <= {"wait", "person"}
+def test_lost_debit_is_never_repeated(model):
+    calls = []; a, s = planned(model, fake_bank(None, calls, lose=True)); a.move_on(s)
+    assert calls.count("debit") == 1 and s.case.hold
+def test_stop_means_no_debit(model):
+    calls = []; a, s = planned(model, fake_bank("captured", calls)); a.reply(s, "band karo"); a.move_on(s); assert "debit" not in calls
+
+def test_debit_waits_for_real_notice_and_reply_still_stops_it(model):
+    calls = []; a, s = planned(model, fake_bank("captured", calls)); s.order_due = 9e12; a.move_on(s)
+    assert "debit" not in calls and s.case.debit_pending
+    a.reply(s, "band karo"); s.order_due = 0; a.move_on(s); assert "debit" not in calls and s.status == "open"
+def test_waiting_debit_goes_out_once(model):
+    calls = []; a, s = planned(model, fake_bank("captured", calls)); s.order_due = 9e12; a.move_on(s); s.order_due = 0
+    a.move_on(s); a.move_on(s); assert calls.count("debit") == 1 and s.status == "paid"
+@pytest.mark.parametrize("code,state,status,held", [(200, "", "open", False), (400, "paid", "paid", False), (400, "created", "open", True)])
+def test_old_link_is_closed_first(model, code, state, status, held):
+    bank = rz(lambda q: httpx.Response(code, json={}) if q.url.path.endswith("/cancel") else httpx.Response(200, json=dict(status=state)))
+    a, s = Agent(model, Ledger(), bank), demo_cases(3)["case-001"]; s.link_id = "plink_1"; a.move_on(s)
+    assert s.status == status and bool(s.case.hold) == held
+def test_second_payment_is_flagged(model):
+    a, s = Agent(model, Ledger(), Razorpay("", "")), demo_cases(3)["case-001"]
+    assert a.paid(s, "one", "x") and not a.paid(s, "one", "x") and not a.paid(s, "two", "x")
+    assert [e["event"] for e in a.ledger.entries(s.case.id)] == ["paid", "paid_again"]
+def test_other_sites_cannot_press_approve(web):
+    assert web.post("/api/cases/case-002/next", headers=dict(origin="https://evil.example")).status_code == 403
+    assert web.post("/api/cases/case-002/next", headers=dict(origin="http://testserver")).status_code == 200
+def test_double_click_acts_once(web):
+    from concurrent.futures import ThreadPoolExecutor
+    u = "/api/cases/case-004"; web.post(u + "/decide")
+    with ThreadPoolExecutor(8) as ex: codes = [r.status_code for r in ex.map(lambda _: web.post(u + "/approve"), range(8))]
+    assert codes.count(200) == 1 and codes.count(409) == 7
+
+def test_alarm():
+    from chase import monitor as M
+    r = np.random.default_rng(0); a, u = r.normal(.5, .5, 4500), r.normal(.3, .5, 500)
+    assert not M.check(a, u, .2).alarm and M.check(a, u, .5).alarm
+    with pytest.raises(ValueError): M.check(a, u[:50], .2)
+
 # web app
 @pytest.fixture
 def web(model): return TestClient(webapp.build(model, Razorpay("", ""), Ledger()))
