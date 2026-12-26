@@ -124,7 +124,8 @@ def test_full_case(web):
     assert web.get("/api/cases").json()["broken"] is None
 def test_stop_reply_stops(web):
     u = "/api/cases/case-002"; v = web.post(u + "/reply", json=dict(text="band karo")).json(); assert v["hold"]
-    assert web.post(u + "/decide").json()["proposal"]["action"] == "person"
+    p = web.post(u + "/decide").json()["proposal"]
+    assert p["action"] == "person" and "check" in p["name"] and "Nobody calls" in p["why"]
 def test_reply_calls_off_planned_debit(model):
     for text, gone in [("band karo", True), ("will pay on 28th", True), ("kal pakka", False)]:
         a, s = Agent(model, Ledger(), Razorpay("", "")), demo_cases(3)["case-001"]

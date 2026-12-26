@@ -65,7 +65,10 @@ class Agent:
                                 rules=rules, at=plan.at, notice_at=plan.notice_at, plan=plan))
         if s.case.hold and s.case.calls < gate.CALLS:
             best = next(o for o in options if o["action"] == "person")
-            why = f"{s.case.hold}. A person takes over, and nothing automatic is sent."
+            best = best | dict(name="Hand to a person to check")
+            why = f"{s.case.hold}. Nothing automatic is sent. " + (
+                "Nobody calls: a person stops the messages and sorts out the mandate." if s.case.hold == replies.HOLDS["stop"]
+                else "A person reads the case before anyone contacts the customer.")
             if not best["ok"]:
                 best, why = options[0], f"{s.case.hold}. Waiting until a person may call."
         else:
@@ -75,7 +78,7 @@ class Agent:
             else:
                 why = f"Expected to bring in ₹{best['extra']:,} more than doing nothing, after costs and the risk of a cancelled mandate."
         s.proposal = dict(action=best["action"], name=best["name"], why=why, options=options, plan=best["plan"])
-        self.ledger.add(s.case.id, "suggested", s.now, action=best["action"], why=why,
+        self.ledger.add(s.case.id, "suggested", s.now, action=best["action"], name=best["name"], why=why,
                         extra_rupees={o["action"]: o["extra"] for o in options},
                         refused={o["action"]: [r["id"] for r in o["rules"] if not r["ok"]] for o in options if not o["ok"]})
         return s.proposal
@@ -108,10 +111,10 @@ class Agent:
             detail, message = dict(reference=ref, link=made), made["note"]
         elif plan.action == "person":
             s.case = replace(c, calls=c.calls + 1)
-            message = "Added to the call list."
+            message = "Handed to a person to check." if c.hold else "Added to the call list."
         else:
             message = "Left alone for five days."
-        self.ledger.add(c.id, "done", s.now, action=plan.action, **detail)
+        self.ledger.add(c.id, "done", s.now, action=plan.action, name=p["name"], **detail)
         return dict(done=True, message=message, link=detail.get("link"))
 
     def reply(self, s, text):
