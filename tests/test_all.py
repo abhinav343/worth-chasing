@@ -105,7 +105,7 @@ def test_unconfirmed():
 def test_failed_link_goes_to_person(model):
     def h(req): raise httpx.ConnectError("down")
     a, s = Agent(model, Ledger(), rz(h)), demo_cases(3)["case-001"]
-    s.now = s.now.replace(hour=11); s.proposal = dict(plan=gate.Plan("link", s.case.amount))
+    s.now = s.now.replace(hour=11); s.proposal = dict(name="x", plan=gate.Plan("link", s.case.amount))
     out = a.approve(s); assert not out["done"] and s.case.hold and s.case.links == 1
     assert a.decide(s)["action"] == "person"
 
@@ -129,7 +129,7 @@ def test_stop_reply_stops(web):
 def test_reply_calls_off_planned_debit(model):
     for text, gone in [("band karo", True), ("will pay on 28th", True), ("kal pakka", False)]:
         a, s = Agent(model, Ledger(), Razorpay("", "")), demo_cases(3)["case-001"]
-        at = gate.next_debit_slot(s.now + timedelta(days=1)); s.proposal = dict(plan=gate.Plan("retry_now", s.case.amount, at, at - timedelta(hours=24)))
+        at = gate.next_debit_slot(s.now + timedelta(days=1)); s.proposal = dict(name="x", plan=gate.Plan("retry_now", s.case.amount, at, at - timedelta(hours=24)))
         assert a.approve(s)["done"] and s.case.retries == 1
         a.reply(s, text); assert (s.case.debit_at is None) == gone and s.case.retries == (0 if gone else 1)
 def test_one_action_at_a_time(web):
