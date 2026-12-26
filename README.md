@@ -78,20 +78,31 @@ A reply can only make the agent do less: hold everything, or wait until a promis
 
 ## What broke
 
-- **The agent went stale.** When the simulated customers behaved differently, it was no longer clearly better than doing nothing. A new pilot fixed that, so a real version should always leave some customers alone at random and keep checking.
+- **The agent went stale.** When the simulated customers behaved differently, it was no longer clearly better than doing nothing. A new pilot fixed that. Then I built an [alarm](chase/monitor.py) that tells you when a new pilot is needed (below).
 - **The page showed numbers that meant nothing.** It gave estimates for actions the pilot had never been allowed to try. Forbidden actions now show no estimate.
 - **"Stop" didn't stop a planned debit.** A customer's reply blocked new actions, but not one already planned. Now it calls that debit off.
-- **A timeout could have sent two payment links.** The agent now looks for the first link before trying again. If it can't check, a person takes over.
-- **The word rules read replies badly.** They got 17 of 40 new messages right, and once took "maine kal hi pay kiya tha" (I paid yesterday) as a promise to pay. In most misses the reply is marked "not understood" and goes to a person.
+- **A customer could have been asked to pay twice.** A timeout, a double click on Approve, or an old payment link could each have caused it. Now the agent looks for the first link before trying again, sends each debit once, acts on one request at a time, and closes an old link before doing anything else. If it can't be sure, a person takes over. A second payment is flagged for a refund.
+- **The word rules read new replies badly.** The first version got 17 of 40 new messages right, and once took "maine kal hi pay kiya tha" (I paid yesterday) as a promise to pay. I rewrote the rules using those messages, then wrote 40 more. They got 14 of 40. More rules don't fix this; it needs a language model. What did hold: no mistake on the second set would have let the agent wrongly carry on, because anything it doesn't understand goes to a person.
+
+### The alarm
+
+One customer in ten is picked at random and always left alone. After each batch, the agent's gain over them is compared with its gain at launch. I built this after the final test and tried it on new simulated customers:
+
+| Batch size | False alarms, nothing changed | Alarms, customers changed |
+|---:|---:|---:|
+| 1,000 | 0 of 150 | 105 of 150 |
+| 5,000 | 0 of 30 | 30 of 30 |
+
+This was one large change in behaviour. A smaller one would take longer to notice. The alarm is a separate check and isn't connected to the web app.
 
 ## Limits
 
 - **The customers are simulated.** Only each bank's decline rate is real: 50 banks, NPCI, November 2026. How people react is assumed, so this shows that the method works here, not what it would earn in a real business.
 - **It needs a big pilot.** With 5,000 pilot cases it wasn't clearly better than the payday rule with calls. With 20,000 it was.
 - **Costs are assumed:** ₹2 a retry, ₹1 a link, ₹40 a call, three instalments for a lost mandate. It still beat the payday rule with calls when a mandate was worth nothing, or six instalments.
-- **Retries aren't sent to Razorpay.** They are checked, planned and logged. Payment links are sent, in test mode only.
-- **The Razorpay code is tested against a stand-in server,** and has not yet been run with real test keys.
+- **Nothing has run with real Razorpay test keys yet.** Links and debits are written from Razorpay's documentation and tested against a stand-in server.
 - **The Gemini reader hasn't been scored,** and I wrote both the messages and the word rules.
+- **The audit trail shows edits, not everything.** Someone who can rewrite the whole file could rebuild the chain. It's also kept in memory, so it starts fresh with the app.
 - In the big test, calls were limited to 3% of cases each round. The web app looks at one case at a time and has no such limit.
 
 ## Run it
@@ -103,9 +114,11 @@ pip install -r requirements.txt
 python app.py            # http://127.0.0.1:5570, trains the model the first time
 pytest
 python scripts/evaluate.py main     # repeats the final test, about 80 seconds
+python scripts/monitor_test.py      # tests the alarm, about 45 seconds
 ```
 
 For payment links, set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` to test keys. Live keys are refused.
+To send planned retries too, open `/register` once and set up a test mandate. Razorpay's 24-hour notice runs on the real clock, so "Skip ahead" doesn't speed it up.
 For the Gemini reader, set `GEMINI_API_KEY` and `USE_GEMINI=1`.
 
 ## Data
