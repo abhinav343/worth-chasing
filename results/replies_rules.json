@@ -1,0 +1,159 @@
+{
+ "dev": {
+  "n": 20,
+  "meaning_right": 20,
+  "promises": 7,
+  "day_right": 7,
+  "agent_would_wrongly_continue": [],
+  "wrong": []
+ },
+ "test": {
+  "n": 40,
+  "meaning_right": 17,
+  "promises": 8,
+  "day_right": 6,
+  "agent_would_wrongly_continue": [
+   "maine kal hi pay kiya tha"
+  ],
+  "wrong": [
+   [
+    "salary 10 ko credit hogi uske baad",
+    "promise",
+    "other",
+    null
+   ],
+   [
+    "aaj raat tak kar deta hu",
+    "promise",
+    "other",
+    null
+   ],
+   [
+    "paisa kat gaya mere account se, phir kyu message",
+    "already_paid",
+    "other",
+    null
+   ],
+   [
+    "done via gpay just now",
+    "already_paid",
+    "other",
+    null
+   ],
+   [
+    "amount debited already pls check",
+    "already_paid",
+    "other",
+    null
+   ],
+   [
+    "maine kal hi pay kiya tha",
+    "already_paid",
+    "promise",
+    "2026-12-03"
+   ],
+   [
+    "भुगतान हो चुका है",
+    "already_paid",
+    "other",
+    null
+   ],
+   [
+    "salary nahi aayi 2 mahine se",
+    "hardship",
+    "other",
+    null
+   ],
+   [
+    "company laid me off last month",
+    "hardship",
+    "other",
+    null
+   ],
+   [
+    "I'm broke right now sorry",
+    "hardship",
+    "other",
+    null
+   ],
+   [
+    "ghar me problem chal rahi hai, abhi nahi de sakta",
+    "hardship",
+    "other",
+    null
+   ],
+   [
+    "can I pay half now and half later",
+    "hardship",
+    "other",
+    null
+   ],
+   [
+    "dont msg again",
+    "stop",
+    "other",
+    null
+   ],
+   [
+    "remove me from your list",
+    "stop",
+    "other",
+    null
+   ],
+   [
+    "autopay hata do",
+    "stop",
+    "other",
+    null
+   ],
+   [
+    "I don't want this plan anymore",
+    "stop",
+    "other",
+    null
+   ],
+   [
+    "i did not sign up for this",
+    "dispute",
+    "other",
+    null
+   ],
+   [
+    "yeh mera account nahi hai",
+    "dispute",
+    "other",
+    null
+   ],
+   [
+    "who gave you permission to debit my money",
+    "dispute",
+    "other",
+    null
+   ],
+   [
+    "sim naya hai, main woh banda nahi hu",
+    "dispute",
+    "other",
+    null
+   ],
+   [
+    "double charge kiya hai tumne, refund do",
+    "dispute",
+    "other",
+    null
+   ],
+   [
+    "amount is wrong, my plan was 199",
+    "dispute",
+    "other",
+    null
+   ],
+   [
+    "kal message kiya tha, koi reply nahi aaya",
+    "other",
+    "promise",
+    "2026-12-03"
+   ]
+  ]
+ }
+}

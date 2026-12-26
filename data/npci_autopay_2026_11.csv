@@ -1,0 +1,51 @@
+bank_slug,bank_name,requests,approved_pct,business_decline_pct,technical_decline_pct
+state-bank-of-india,State Bank of India,625217130.0,26.97,71.66,1.38
+bank-of-baroda,Bank of Baroda,206518354.0,20.73,79.06,0.21
+union-bank-of-india,Union Bank of India,168395198.0,22.9,76.39,0.71
+punjab-national-bank,Punjab National Bank,157017827.0,21.97,77.18,0.85
+india-post-payments-bank,India Post Payments Bank,148346853.0,7.81,91.5,0.69
+kotak-mahindra-bank,Kotak Mahindra Bank,142436591.0,20.76,79.06,0.18
+hdfc-bank,HDFC Bank,136257209.0,35.66,64.23,0.11
+airtel-payments-bank,Airtel Payments Bank,126728420.0,7.64,91.46,0.9
+canara-bank,Canara Bank,116090050.0,26.2,71.53,2.27
+indian-bank,Indian Bank,98562208.0,17.71,81.84,0.45
+axis-bank,Axis Bank,82171580.0,29.12,70.8,0.08
+bank-of-india,Bank of India,80954297.0,24.78,74.63,0.59
+fino-payments-bank,Fino Payments Bank,59380472.0,6.24,93.56,0.2
+central-bank-of-india,Central Bank of India,56626429.0,19.58,79.0,1.42
+icici-bank,ICICI Bank,47913932.0,45.51,54.16,0.33
+indian-overseas-bank,Indian Overseas Bank,46012591.0,19.94,79.92,0.15
+uco-bank,UCO Bank,43120738.0,18.55,80.85,0.6
+indusind-bank,IndusInd Bank,42884737.0,17.7,80.98,1.31
+federal-bank,Federal Bank,32012189.0,20.57,78.73,0.7
+bank-of-maharashtra,Bank of Maharashtra,25045530.0,24.25,74.95,0.8
+idbi-bank,IDBI Bank,25041962.0,26.06,72.57,1.37
+karnataka-bank,Karnataka Bank,17959792.0,27.02,72.66,0.31
+jio-payments-bank,Jio Payments Bank,14790922.0,7.63,90.99,1.38
+idfc-first-bank,IDFC First Bank,14538144.0,24.76,74.63,0.6
+au-small-finance-bank,AU Small Finance Bank,14009152.0,17.17,82.31,0.52
+yes-bank,Yes Bank,12190130.0,21.35,77.61,1.04
+nsdl-payments-bank,NSDL Payments Bank,11589515.0,3.72,95.69,0.59
+punjab-and-sind-bank,Punjab and Sind Bank,10540093.0,18.37,79.77,1.86
+rajasthan-gramin-bank,Rajasthan Gramin Bank,10230743.0,15.27,81.68,3.05
+ujjivan-small-finance-bank,Ujjivan Small Finance Bank,9407344.0,15.89,83.13,0.98
+karur-vysya-bank,Karur Vysya Bank,9335486.0,27.68,71.65,0.67
+jammu-and-kashmir-bank,Jammu and Kashmir Bank,8889503.0,24.94,72.78,2.28
+uttar-pradesh-gramin-bank,Uttar Pradesh Gramin Bank,7742092.0,15.33,81.74,2.92
+karnataka-grameena-bank,Karnataka Grameena Bank,7177507.0,20.97,77.76,1.27
+slice-small-finance-bank,Slice Small Finance Bank,6684511.0,20.16,79.8,0.04
+south-indian-bank,South Indian Bank,5855418.0,33.11,66.58,0.31
+andhra-pradesh-grameena-bank,Andhra Pradesh Grameena Bank,5546553.0,18.58,80.68,0.74
+city-union-bank,City Union Bank,5264645.0,25.03,72.97,1.99
+tamilnad-mercantile-bank,Tamilnad Mercantile Bank,5091722.0,26.83,72.27,0.9
+maharashtra-gramin-bank,Maharashtra Gramin Bank,4808543.0,14.42,81.74,3.84
+telangana-grameena-bank,Telangana Grameena Bank,4641022.0,15.79,81.69,2.53
+kerala-gramin-bank,Kerala Gramin Bank,4319984.0,23.41,72.03,4.56
+bandhan-bank,Bandhan Bank,4314172.0,31.21,68.27,0.52
+haryana-gramin-bank,Haryana Gramin Bank,3592178.0,13.83,85.72,0.45
+equitas-small-finance-bank,Equitas Small Finance Bank,3571777.0,19.68,79.02,1.3
+dbs-bank-india,DBS Bank India,2834449.0,23.99,75.73,0.28
+saraswat-bank,Saraswat Co-operative Bank,2654635.0,33.07,66.06,0.87
+rbl-bank,RBL Bank,2639043.0,16.56,82.4,1.04
+jana-small-finance-bank,Jana Small Finance Bank,2486969.0,10.68,84.97,4.35
+chhattisgarh-rajya-gramin-bank,Chhattisgarh Rajya Gramin Bank,2164401.0,12.58,84.81,2.61
