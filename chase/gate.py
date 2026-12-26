@@ -29,6 +29,8 @@ class Case:
     paid: bool = False
     hold: str | None = None          # set by a customer reply, such as "says already paid"
     not_before: datetime | None = None   # a promised day
+    busy_until: datetime | None = None   # the last action is still playing out
+    debit_at: datetime | None = None     # a debit is planned for this time
 
 
 @dataclass(frozen=True)
@@ -57,6 +59,8 @@ def check(case: Case, plan: Plan, now: datetime) -> list[dict]:
     rule("known", "OWN", "The action is one of the five we allow", known)
     rule("open", "OWN", "The money hasn't already arrived", not case.paid)
     rule("window", "OWN", "Within 30 days of the failed debit", now <= case.failed_at + timedelta(days=30))
+    if plan.action != "person" or not case.hold:
+        rule("busy", "OWN", "The last action has had time to work", case.busy_until is None or now >= case.busy_until)
     if plan.action != "person":
         rule("hold", "OWN", "The customer hasn't asked us to stop or told us something a person must check", not case.hold)
         rule("exact", "OWN", "Asks for exactly what is owed", plan.amount == case.amount)

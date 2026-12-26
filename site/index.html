@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Worth Chasing</title><link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1c0f2e;--yel:#ffc81f;--pink:#e3125d;--vio:#4a1fb8;--pale:#f3effb;--line:#d8cdee;--mute:#62557a;--ok:#0b7a4b}
+*{box-sizing:border-box}body{margin:0;font:17px/1.5 "Familjen Grotesk",system-ui,sans-serif;color:var(--ink);background:#fff}
+h1,h2,h3,p{margin:0}button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.in{max-width:1180px;margin:0 auto;padding:0 24px}
+header{background:var(--yel);padding:44px 0 40px}h1{font-size:clamp(44px,8vw,104px);line-height:.92;letter-spacing:-.045em}
+header p{max-width:620px;margin-top:20px;font-size:20px}
+nav{margin-top:26px;display:flex;gap:10px;flex-wrap:wrap}nav a{color:var(--ink);font-weight:700}
+section{padding:52px 0}h2{font-size:clamp(28px,4vw,44px);line-height:1.05;letter-spacing:-.03em;margin-bottom:12px}.sub{max-width:660px;color:var(--mute);margin-bottom:24px}
+.desk{background:var(--pale)}.grid{display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px}
+#list{max-height:760px;overflow:auto;background:#fff;border:1px solid var(--line)}
+#list button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 14px;line-height:1.3}
+#list button[aria-current=true]{background:var(--vio);color:#fff}#list small{display:block;opacity:.8}
+.card{background:#fff;border:1px solid var(--line);padding:22px}.top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:start}
+.amt{font-size:46px;font-weight:700;letter-spacing:-.03em;line-height:1}.facts{display:flex;flex-wrap:wrap;gap:4px 22px;margin:14px 0 18px;color:var(--mute)}.facts b{color:var(--ink)}
+.go{background:var(--pink);color:#fff;border:0;padding:11px 18px;font-weight:700}.go:hover{background:#b80c49}.alt{background:#fff;border:2px solid var(--ink);padding:9px 16px;font-weight:700;color:var(--ink)}.alt:hover{background:var(--yel)}
+button:disabled{opacity:.4;cursor:default}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.say{background:var(--vio);color:#fff;padding:16px 18px;margin-top:16px}.say b{font-size:22px;display:block}
+.opt{display:grid;grid-template-columns:190px minmax(0,1fr) 110px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.track{height:16px;position:relative;background:linear-gradient(var(--ink),var(--ink)) 50%/1px 100% no-repeat}.track i{position:absolute;top:0;bottom:0;background:var(--vio)}.track i.neg{background:var(--pink)}
+.opt.no{color:var(--mute)}.opt.no i{opacity:.3}.num{text-align:right;font-variant-numeric:tabular-nums}
+.opt small{display:block;color:var(--pink);line-height:1.25}details{margin-top:14px}summary{cursor:pointer;font-weight:700}
+ul.rules{list-style:none;padding:0;margin:8px 0 0}.rules li{padding:3px 0}.tag{font-size:13px;font-weight:700;color:var(--mute);margin-left:6px}
+form{display:flex;gap:8px;margin-top:8px}input{font:inherit;flex:1;min-width:0;padding:10px 12px;border:2px solid var(--ink)}
+.log{padding:0;margin:8px 0 0;list-style:none;font-size:15px}.log li{border-left:4px solid var(--yel);padding:4px 12px;margin-bottom:6px;overflow-wrap:anywhere}.log code{color:var(--mute);font-size:13px}
+.msg{margin-top:12px;font-weight:700}h3{font-size:19px;margin-top:22px}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px}th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}thead th{border-bottom:3px solid var(--ink)}tr.me td{background:var(--yel);font-weight:700}
+.claims{list-style:none;padding:0;margin:30px 0 0}.claims li{display:grid;grid-template-columns:90px minmax(0,1fr) 260px;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}.claims b.y{color:var(--ok)}.claims b.n{color:var(--pink)}
+.bad{background:var(--ink);color:#fff}.bad .sub{color:#d9cdf0}.bad li{margin-bottom:10px;max-width:760px}.bad ul{padding-left:20px;margin:0}
+@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}#list{max-height:230px}.opt{grid-template-columns:minmax(0,1fr) 90px}.track{grid-column:1/-1;grid-row:2}.claims li{grid-template-columns:70px minmax(0,1fr)}.claims li span:last-child{grid-column:2}}
+</style></head><body>
+<header><div class="in"><h1>Worth<br>Chasing</h1><p>A UPI AutoPay debit fails. Should you retry, send a payment link, call, or leave the customer alone? This agent acts only when acting is expected to change the result.</p>
+<nav><a href="#desk">Try the desk</a> <a href="#results">See the test</a> <a href="#limits">Where it falls short</a></nav></div></header>
+<section class="desk" id="desk"><div class="in"><h2>The recovery desk</h2><p class="sub">Forty simulated customers whose debit just failed. Pick one and ask the agent. Nothing happens until you approve it. <span id="mode"></span></p>
+<div class="grid"><div id="list" aria-label="Cases"></div><div class="card" id="case" aria-live="polite">Loading…</div></div></div></section>
+<section id="results"><div class="in"><h2>Did chasing less bring in more?</h2><p class="sub">50,000 unseen simulated debits. Every method got the same customers with the same luck. Net counts the money received, minus costs, minus three instalments for each mandate a customer cancels.</p>
+<div class="wrap"><table id="tab"></table></div><h2 style="margin-top:48px">Six claims, written down first</h2><p class="sub">A claim passes only if its whole 95% range is above zero.</p><ul class="claims" id="claims"></ul></div></section>
+<section class="bad" id="limits"><div class="in"><h2>Where it falls short</h2><p class="sub">Worth knowing before trusting the numbers above.</p><ul>
+<li>The customers are simulated. Only each bank's decline rate is real, from NPCI's November 2026 table. The result shows the method works here, not that it would earn this much in a real business.</li>
+<li>When customers change, the learned rules go stale. Without a new pilot, the agent wasn't clearly better than doing nothing.</li>
+<li>It needs a large pilot. With 5,000 pilot cases it wasn't clearly better than the hand-written rule with calls.</li>
+<li>Payment links use Razorpay test mode when keys are set. Retries are planned and logged here, but not sent to Razorpay.</li></ul></div></section>
+<script>
+const $=q=>document.querySelector(q),esc=x=>String(x??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt()+";"),rs=n=>(n<0?"−":"")+"₹"+Math.abs(n).toLocaleString("en-IN"),
+CAUSE={insufficient_funds:"Not enough balance",bank_down:"Bank was down",limit_exceeded:"Over a limit",account_blocked:"Account blocked",risk_declined:"Security decline"},
+ACT={wait:"wait",retry_now:"retry the debit",retry_payday:"retry after payday",link:"send a link",person:"ask a person to call"},
+when=t=>t?new Date(t).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:false}):"";
+let cur="case-001",msg="",busy=false;
+async function api(p,body){const r=await fetch("/api/"+p,body===undefined?{}:{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(typeof j.detail=="string"?j.detail:"That didn't work");return j}
+async function list(){const d=await api("cases");$("#mode").textContent=d.mode+". "+(d.broken?"The audit trail has been altered at entry "+d.broken+".":"The audit trail is intact.");
+const y=$("#list").scrollTop;$("#list").innerHTML=d.cases.map(c=>`<button data-id="${c.id}" aria-current="${c.id==cur}"><b>${rs(c.amount)}</b> ${esc(c.sector)}<small>${esc(c.bank)} · ${c.status!="open"?c.status:c.hold?"needs a person":CAUSE[c.cause]}</small></button>`).join("");$("#list").scrollTop=y}
+function entry(e){const t={suggested:`Suggested: ${ACT[e.action]}`,done:`Approved: ${ACT[e.action]}`+(e.debit_at?`, debit ${when(e.debit_at)}`:"")+(e.link?`, ${esc(e.link.note)}`:""),debit_cancelled:`Planned debit on ${when(e.debit_at)} called off because of ${esc(e.why)}`,refused:`Refused: ${esc((e.broken||[]).join("; "))}`,reply:`Customer: “${esc(e.text)}” Read as ${esc((e.meaning||"").replace("_"," "))}${e.day?" for "+esc(e.day):""} (${esc(e.reader)})`,link_failed:"Payment link failed. Handed to a person",paid:"Paid. Everything stops",closed:"Closed after 30 days"}[e.event]||esc(e.event);return `<li>${when(e.at)} · ${t} <code>${esc(e.hash)}</code></li>`}
+function show(c){const f=c.facts,p=c.proposal,max=p?Math.max(...p.options.map(o=>Math.abs(o.extra||0)),1):1,open=c.status=="open";
+$("#case").innerHTML=`<div class="top"><div><div class="amt">${rs(c.amount)}</div><p>${esc(c.sector)}, ${esc(c.bank)}. ${CAUSE[c.cause]}.</p></div><p><b>Day ${c.day} of 30</b><br>${c.retries}/3 retries, ${c.links}/2 links, ${c.calls}/1 calls</p></div>
+<div class="facts"><span>Paid by debit <b>${f.paid_by_debit} of last 6</b></span><span>Paid unprompted <b>${f.self_paid}</b></span><span>Links paid <b>${f.links_paid} of ${f.links_sent}</b></span><span>Likely payday <b>day ${f.payday}</b></span><span>Last opened app <b>${f.app} days ago</b></span></div>
+${c.hold?`<p class="msg">On hold: ${esc(c.hold)}.</p>`:""}${c.not_before?`<p class="msg">Promised to pay. Nothing before ${when(c.not_before)}.</p>`:""}
+${p?`<div class="say"><b>${esc(p.name)}</b>${esc(p.why)}</div><h3>Extra rupees compared with doing nothing</h3>${p.options.map(o=>{const w=Math.abs(o.extra||0)/max*50,no=o.rules.filter(r=>!r.ok);return `<div class="opt ${o.ok?"":"no"}"><span>${esc(o.name)}${no.length?`<small>${esc(no.map(r=>r.text).join("; "))}: no</small>`:""}</span><div class="track"><i class="${o.extra<0?"neg":""}" style="width:${w}%;left:${o.extra<0?50-w:50}%"></i></div><span class="num">${o.extra==null?"not allowed":rs(o.extra)}</span></div>`}).join("")}
+<details><summary>Rules checked for “${esc(p.name)}”</summary><ul class="rules">${p.options.find(o=>o.action==p.action).rules.map(r=>`<li>${r.ok?"Yes":"No"}: ${esc(r.text)}<span class="tag">${r.source=="OWN"?"our rule":r.source}</span></li>`).join("")}</ul></details>`:""}
+<div class="row">${open?(p?`<button class="go" data-do="approve">Approve</button>`:`<button class="go" data-do="decide" ${c.busy?"disabled":""}>Ask the agent</button>`)+`<button class="alt" data-do="next">Skip ahead five days</button>`:`<b>This case is ${esc(c.status)}.</b>`}</div>
+${msg?`<p class="msg" role="status">${msg}</p>`:""}
+${c.busy?`<p>The last action needs time to work. Skip ahead five days to see what the agent does next.</p>`:""}${open?`<h3><label for="rep">Pretend the customer replies</label></h3><form><input id="rep" maxlength="500" placeholder="5 tarik ko salary aayegi, tab kar dunga"><button class="alt">Send</button></form>`:""}
+<h3>Audit trail</h3><ul class="log">${c.ledger.map(entry).join("")||"<li>Nothing yet</li>"}</ul>`}
+async function run(f){if(busy)return;busy=true;try{show(await f())}catch(e){msg=esc(e.message);show(await api("cases/"+cur))}finally{busy=false;msg="";list()}}
+$("#list").onclick=e=>{const b=e.target.closest("button");if(b){cur=b.dataset.id;run(()=>api("cases/"+cur))}};
+$("#case").onclick=e=>{const a=e.target.dataset?.do;if(a)run(async()=>{const c=await api(`cases/${cur}/${a}`,{});if(c.result){msg=esc(c.result.message);const u=c.result.link?.url;if(u&&/^https:\/\//.test(u))msg+=` <a href="${esc(u)}" target="_blank" rel="noopener">Open the link</a>`}return c})};
+$("#case").onsubmit=e=>{e.preventDefault();const t=$("#rep").value.trim()||$("#rep").placeholder;run(()=>api(`cases/${cur}/reply`,{text:t}))};
+api("results").then(({test:t})=>{const N={nothing:"Do nothing",fixed:"Retry straight away, every time",payday:"Payday rule",payday_calls:"Payday rule, calls to biggest debts",no_control:"Same model, no do-nothing group",agent:"Worth Chasing"};
+$("#tab").innerHTML="<thead><tr><th>Method</th><th>Net per 1,000 debits</th><th>Money recovered</th><th>Contacts each</th><th>Mandates cancelled</th></tr></thead><tbody>"+Object.entries(t.policies).map(([k,v])=>`<tr class="${k=="agent"?"me":""}"><td>${N[k]}</td><td>${rs(v.net_per_1000)}</td><td>${(v.money_recovered*100).toFixed(1)}%</td><td>${v.contacts.toFixed(2)}</td><td>${(v.cancelled*100).toFixed(1)}%</td></tr>`).join("")+"</tbody>";
+const C=["Beats doing nothing","Beats retrying straight away","Beats the payday rule with calls","Beats the same model without a do-nothing group","Customers change, no new pilot: still beats doing nothing","Customers change, new pilot: beats doing nothing"];
+$("#claims").innerHTML=Object.values(t.claims).map((c,i)=>`<li><b class="${c.passed?"y":"n"}">${c.passed?"Passed":"Failed"}</b><span>${C[i]}</span><span class="num">${rs(c.per_1000)} (${rs(c.low)} to ${rs(c.high)})</span></li>`).join("")});
+run(()=>api("cases/"+cur));
+</script></body></html>
